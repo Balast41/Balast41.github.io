@@ -38,6 +38,7 @@ const categoryMapping = {
   "Eurovision": "blindtest",
   "Girl Power": "blindtest",
   "Albums Cultes": "blindtest",
+  "One Hit Wonder": "blindtest",
 
   "Disney": "div",
   "Marvel": "div",
