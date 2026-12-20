@@ -8,7 +8,7 @@ let playerId = localStorage.getItem('playerId');
 let isBattleRoyale = false;
 let isEliminated = false;
 let currentLives = 0;
-let sliderAnswered = false;
+let textAnswered = false;
 let pingInterval = null;
 
 const categoryMapping = {
@@ -178,8 +178,8 @@ function connect(url, name, roomCode = null) {
         wrap.className = "cat-default";
       }
 
-      if (msg.answer_type === "slider") {
-        renderSliderQuestion(msg.text || msg.question, msg.choices, msg.qid);
+      if (msg.answer_type === "text") {
+        renderTextQuestion(msg.text, msg.qid);
       } else {
         renderQuestion(msg.text || msg.question, msg.choices, msg.qid);
       }
@@ -221,7 +221,7 @@ function connect(url, name, roomCode = null) {
       isEliminated = true;
       disableChoices();
     }
-    else if (msg.type === "game_over" || msg.type === "end_battle royale") {
+    else if (msg.type === "game_over" || msg.type === "end_battle_royale") {
       setFeedback("🏁 Fin de partie !");
       stopTimer();
       showFinalRanking(msg.ranking);
@@ -238,12 +238,10 @@ function connect(url, name, roomCode = null) {
     }
     else if (msg.type === "game_paused"){
       setFeedback("⏸️ Partie en pause...");
-      document.getElementById("choices").querySelectorAll("button, input").forEach(b => b.disabled = true);
       document.getElementById("choices").hidden = true;
     }
     else if (msg.type === "game_resumed"){
       setFeedback("▶️ Partie reprise !");
-      document.getElementById("choices").querySelectorAll("button, input").forEach(b => b.disabled = false);
       document.getElementById("choices").hidden = false;
 
     }
@@ -309,7 +307,8 @@ function handleCategoryChoice(data) {
 // --- Affichage d'une question ---
 function renderQuestion(text, choices, qid) {
   hideAll();
-  window._submitCurrentSlider = null;
+  wrap.hidden = false;
+  window._submitCurrentText = null;
   const wrap = document.getElementById("choices");
   document.getElementById("question").textContent = text;
   document.getElementById("game").classList.remove("hidden");
@@ -345,8 +344,8 @@ function startTimer() {
     document.getElementById("timer").textContent = `⏱️ ${Math.ceil(left / 1000)}s`;
     if (left <= 0) { 
       stopTimer();
-      if (typeof window._submitCurrentSlider === "function") {
-        window._submitCurrentSlider();
+      if (typeof window._submitCurrentText === "function") {
+        window._submitCurrentText();
       }
       disableChoices();
     }
@@ -396,7 +395,7 @@ function showFinalRanking(ranking) {
     const medal = index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `${index + 1}.`;
     const isCurrentPlayer = player.name === playerName;
     const style = isCurrentPlayer ? "color: #FFD700; font-weight: bold; text-shadow: 0 0 10px gold;" : "";
-    html += `<h3 style="${style}">${medal} ${player.name}: ${player.score} pts</h3>`;
+    html += `<h3 style="${style}">${medal} ${esc(player.name)}: ${player.score} pts</h3>`;
   });
 
   document.getElementById("question").innerHTML = html;
@@ -443,64 +442,59 @@ function updateLivesDisplay() {
   livesEl.textContent = "❤️".repeat(Math.max(0, currentLives)) + "🖤".repeat(Math.max(0, 3 - currentLives));
 }
 
-function renderSliderQuestion(text, choices, qid) {
+function renderTextQuestion(text, qid) {
   hideAll();
-  window._submitCurrentSlider = null;
-  sliderAnswered = false;
-  const [min, max] = choices;
-  const mid = Math.round((min + max) / 2);
-
+  wrap.hidden = false;
+  window._submitCurrentText = null;
+  textAnswered = false;
   document.getElementById("question").textContent = text;
   document.getElementById("game").classList.remove("hidden");
-
   const wrap = document.getElementById("choices");
   wrap.innerHTML = "";
 
-  const valueDisplay = document.createElement("div");
-  valueDisplay.id = "sliderValue";
-  valueDisplay.className = "slider-value";
-  valueDisplay.textContent = mid;
-
-  const slider = document.createElement("input");
-  slider.type = "range";
-  slider.id = "sliderInput";
-  slider.min = min;
-  slider.max = max;
-  slider.value = mid;
-  slider.step = 1;
-  slider.disabled = isEliminated;
-
-  const bounds = document.createElement("div");
-  bounds.className = "slider-bounds";
-  bounds.innerHTML = `<span>${min}</span><span>${max}</span>`;
+  const input = document.createElement("input");
+  input.type = "text";
+  input.id = "textInput";
+  input.placeholder = "Votre réponse...";
+  input.disabled = isEliminated;
+  input.autocomplete = "off";
+  input.autocapitalize = "off";
+  input.autocorrect = "off";
+  input.spellcheck = false;
+  input.maxLength = 80;
+  input.enterKeyHint = "send";
+  wrap.appendChild(input);
 
   const submitBtn = document.createElement("button");
-  submitBtn.id = "sliderSubmit";
+  submitBtn.id = "textSubmit";
   submitBtn.className = "submit-btn";
   submitBtn.textContent = "Valider";
   submitBtn.disabled = isEliminated;
-
-  wrap.append(valueDisplay, slider, bounds, submitBtn);
-
-  slider.addEventListener("input", () => {
-    valueDisplay.textContent = slider.value;
-  });
+  wrap.appendChild(submitBtn);
 
   function submitAnswer() {
-    if (sliderAnswered || qid !== lastQid) return;
-    sliderAnswered = true;
+    const value = input.value.trim();
+    if (!value) return;
+    if (textAnswered || qid !== lastQid) return;
+    textAnswered = true;
     submitBtn.disabled = true;
-    slider.disabled = true;
-
+    input.disabled = true;
     ws.send(JSON.stringify({
       type: isBattleRoyale ? "answer_battle_royale" : "answer",
       qid: qid,
-      choice: parseInt(slider.value, 10)
+      choice: value
     }));
-
-    setFeedback("Réponse envoyée : " + slider.value);
+    setFeedback("Réponse envoyée : " + value);
   }
 
+  input.addEventListener("keydown", e => { if (e.key === "Enter") submitAnswer(); });
+  if (!isEliminated) setTimeout(() => input.focus(), 50);
+
   submitBtn.addEventListener("click", submitAnswer);
-  window._submitCurrentSlider = submitAnswer;
+  window._submitCurrentText = submitAnswer;
 }
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+

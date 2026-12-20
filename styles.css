@@ -17,14 +17,13 @@ h2, h3, label, #timer {
 }
 
 
-button {
+#join button {
   -webkit-appearance: none;
   appearance: none;
   color-scheme: light;
   padding: 14px;
   margin: 8px 0;
   width: 100%;
-  height: 5rem;
   font-size: 18px;
   border-radius: 10px;
   border: none;
@@ -43,6 +42,19 @@ button:hover {
 #choices button { 
   text-align: left; 
   color: black !important;
+  -webkit-appearance: none;
+  appearance: none;
+  color-scheme: light;
+  padding: 14px;
+  margin: 8px 0;
+  width: 100%;
+  font-size: 18px;
+  border-radius: 10px;
+  border: none;
+  color: white;
+  cursor: pointer;
+  transition: 0.2s;
+  text-shadow: #000 0 0 2px;
 }
 
 .hidden { 
@@ -352,11 +364,11 @@ button:hover {
   }
 
   #question {
-    font-size: 16px;
+    font-size: 18px;
   }
 
   #score, #timer, #round {
-    font-size: 14px;
+    font-size: 17px;
   }
 
   #category-choice button {
