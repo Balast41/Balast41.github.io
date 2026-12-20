@@ -307,11 +307,11 @@ function handleCategoryChoice(data) {
 // --- Affichage d'une question ---
 function renderQuestion(text, choices, qid) {
   hideAll();
-  wrap.hidden = false;
   window._submitCurrentText = null;
   const wrap = document.getElementById("choices");
   document.getElementById("question").textContent = text;
   document.getElementById("game").classList.remove("hidden");
+  wrap.hidden = false;
 
   wrap.innerHTML = "";
   choices.forEach((c, i) => {
@@ -444,12 +444,12 @@ function updateLivesDisplay() {
 
 function renderTextQuestion(text, qid) {
   hideAll();
-  wrap.hidden = false;
   window._submitCurrentText = null;
   textAnswered = false;
   document.getElementById("question").textContent = text;
   document.getElementById("game").classList.remove("hidden");
   const wrap = document.getElementById("choices");
+  wrap.hidden = false;
   wrap.innerHTML = "";
 
   const input = document.createElement("input");
