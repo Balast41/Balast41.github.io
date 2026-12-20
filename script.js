@@ -21,11 +21,8 @@ const categoryMapping = {
   "2020s": "blindtest",
   "All Time": "blindtest",
   "Variété Française": "blindtest",
-  "Chansons Paillardes": "blindtest",
   "Musique Disney": "blindtest",
   "Comédies Musicales": "blindtest",
-  "Répliques de Films": "blindtest",
-  "Dessins Animés": "blindtest",
   "Animés Japonais": "blindtest",
   "Musique de Jeux Vidéos": "blindtest",
   "Films": "blindtest",
@@ -39,6 +36,7 @@ const categoryMapping = {
   "Girl Power": "blindtest",
   "Albums Cultes": "blindtest",
   "One Hit Wonder": "blindtest",
+  "Top 1": "blindtest",
 
   "Disney": "div",
   "Marvel": "div",
@@ -50,7 +48,6 @@ const categoryMapping = {
   "Capitales": "geo",
   "Drapeaux": "geo",
   "Départements": "geo",
-  "Etats": "geo",
   "Préfectures": "geo",
 
   "Dates Historiques": "cg",
@@ -238,6 +235,17 @@ function connect(url, name, roomCode = null) {
       } catch (e) {
         window.location.href = window.location.href;
       }
+    }
+    else if (msg.type === "game_paused"){
+      setFeedback("⏸️ Partie en pause...");
+      document.getElementById("choices").querySelectorAll("button, input").forEach(b => b.disabled = true);
+      document.getElementById("choices").hidden = true;
+    }
+    else if (msg.type === "game_resumed"){
+      setFeedback("▶️ Partie reprise !");
+      document.getElementById("choices").querySelectorAll("button, input").forEach(b => b.disabled = false);
+      document.getElementById("choices").hidden = false;
+
     }
   };
 
