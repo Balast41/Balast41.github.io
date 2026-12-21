@@ -169,6 +169,7 @@ function connect(url, name, roomCode = null) {
       lastQid = msg.qid;
       deadline = Date.now() + (msg.duration * 1000);
       const wrap = document.getElementById("choices");
+      document.getElementById("textQuestionWrap").className = wrap.className;
       
       if (msg.categorie) {
         wrap.className = "";
@@ -449,29 +450,16 @@ function renderTextQuestion(text, qid) {
   textAnswered = false;
   document.getElementById("question").textContent = text;
   document.getElementById("game").classList.remove("hidden");
-  const wrap = document.getElementById("choices");
+
+  const wrap = document.getElementById("textQuestionWrap");
+  const input = document.getElementById("textInputResponse");
+  const submitBtn = document.getElementById("textSubmit");
+
   wrap.hidden = false;
-  wrap.innerHTML = "";
-
-  const input = document.createElement("input");
-  input.type = "text";
-  input.id = "textInputResponse";
-  input.placeholder = "Votre réponse...";
+  input.value = "";
+  input.name = "quiz_response_" + qid;
   input.disabled = isEliminated;
-  input.setAttribute("autocomplete", "off");
-  input.setAttribute("autocapitalize", "off");
-  input.setAttribute("autocorrect", "off");
-  input.setAttribute("spellcheck", "false");
-  input.maxLength = 80;
-  input.enterKeyHint = "send";
-  wrap.appendChild(input);
-
-  const submitBtn = document.createElement("button");
-  submitBtn.id = "textSubmit";
-  submitBtn.className = "submit-btn";
-  submitBtn.textContent = "Valider";
   submitBtn.disabled = isEliminated;
-  wrap.appendChild(submitBtn);
 
   function submitAnswer() {
     const value = input.value.trim();
@@ -488,10 +476,13 @@ function renderTextQuestion(text, qid) {
     setFeedback("Réponse envoyée : " + value);
   }
 
-  input.addEventListener("keydown", e => { if (e.key === "Enter") submitAnswer(); });
-  if (!isEliminated) setTimeout(() => input.focus(), 50);
-
-  submitBtn.addEventListener("click", submitAnswer);
+  input.onkeydown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      submitAnswer();
+    }
+  };
+  submitBtn.onclick = submitAnswer;
   window._submitCurrentText = submitAnswer;
 }
 

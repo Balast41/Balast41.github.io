@@ -278,11 +278,12 @@ button:hover {
   background-repeat: no-repeat;
 }
 
-#textInputResponse,
-#textSubmit {
-  box-sizing: border-box;
-  width: 100%;
-  height: 50px;
+#textQuestionWrap input,
+#textQuestionWrap button {
+  display: block;
+  margin: 8px 0;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 #textInputResponse {
@@ -294,10 +295,16 @@ button:hover {
   color: white;
 }
 
+
 #textSubmit {
   text-align: center !important;
+  font-size: 18px;
+  border: none;
+  border-radius: 10px;
+  background-color: #cccccc;
+  color: black;
+  cursor: pointer;
 }
-
 @media (max-width: 768px) {
   body {
     max-width: 100%;
