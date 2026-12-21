@@ -281,6 +281,9 @@ button:hover {
 #textQuestionWrap input,
 #textQuestionWrap button {
   display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 50px;
   margin: 8px 0;
   -webkit-appearance: none;
   appearance: none;
@@ -295,8 +298,8 @@ button:hover {
   color: white;
 }
 
-
 #textSubmit {
+  padding: 0 14px;
   text-align: center !important;
   font-size: 18px;
   border: none;

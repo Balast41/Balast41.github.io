@@ -473,7 +473,6 @@ function renderTextQuestion(text, qid) {
       qid: qid,
       choice: value
     }));
-    setFeedback("Réponse envoyée : " + value);
   }
 
   input.onkeydown = (e) => {
