@@ -458,10 +458,10 @@ function renderTextQuestion(text, qid) {
   input.id = "textInputResponse";
   input.placeholder = "Votre réponse...";
   input.disabled = isEliminated;
-  input.autocomplete = "off";
-  input.autocapitalize = "off";
-  input.autocorrect = "off";
-  input.spellcheck = false;
+  input.setAttribute("autocomplete", "off");
+  input.setAttribute("autocapitalize", "off");
+  input.setAttribute("autocorrect", "off");
+  input.setAttribute("spellcheck", "false");
   input.maxLength = 80;
   input.enterKeyHint = "send";
   wrap.appendChild(input);
