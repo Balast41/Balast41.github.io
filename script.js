@@ -37,6 +37,7 @@ const categoryMapping = {
   "Albums Cultes": "blindtest",
   "One Hit Wonder": "blindtest",
   "Top 1": "blindtest",
+  "Quelle Epoque !": "blindtest",
 
   "Disney": "div",
   "Marvel": "div",
