@@ -454,7 +454,7 @@ function renderTextQuestion(text, qid) {
 
   const input = document.createElement("input");
   input.type = "text";
-  input.id = "textInput";
+  input.id = "textInputResponse";
   input.placeholder = "Votre réponse...";
   input.disabled = isEliminated;
   input.autocomplete = "off";
